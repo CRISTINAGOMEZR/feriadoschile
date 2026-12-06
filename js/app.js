@@ -119,7 +119,7 @@ function renderAll(){
     document.getElementById('p-nombre').textContent=prox.nombre+(prox.irr?' · Irrenunciable':'');
     document.getElementById('p-fecha').textContent=DIAS[prox.fecha.getDay()]+', '+prox.fecha.getDate()+' de '+MESES_F[prox.fecha.getMonth()]+' de '+prox.fecha.getFullYear();
     document.getElementById('p-dias').textContent=diff===0?'Hoy':diff;
-    document.getElementById('p-txt').textContent=diff===0?'¡Es hoy!':'días restantes';
+    document.getElementById('p-txt').textContent=diff===0?'¡Es hoy!':(diff===1?'día restante':'días restantes');
     document.getElementById('p-tag').textContent='Próximo feriado';
   } else if(!isCurrentYear){
     proxWrap.style.display='block';
