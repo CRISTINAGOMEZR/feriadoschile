@@ -1,9 +1,16 @@
 // ===================== STATE =====================
-let currentYear = 2026;
+const today = new Date(); today.setHours(0,0,0,0);
+// Años con datos en DATA. El año inicial es el año en curso si existe en DATA;
+// si no (p. ej. 2028 sin datos cargados), el más cercano disponible.
+const YEARS = Object.keys(DATA).map(Number).sort((a,b)=>a-b);
+function pickInitialYear(y){
+  if(YEARS.includes(y))return y;
+  return y>YEARS[YEARS.length-1]?YEARS[YEARS.length-1]:YEARS[0];
+}
+let currentYear = pickInitialYear(today.getFullYear());
 let currentView = 'lista';
 let currentMes = 'todos';
 let showSandwich = true;
-const today = new Date(); today.setHours(0,0,0,0);
 
 // ===================== SEASON =====================
 function getSeason(m){
@@ -49,17 +56,21 @@ function animCount(el,target){
 }
 
 // ===================== SET YEAR =====================
+function syncYearUI(yr){
+  YEARS.forEach(y=>{
+    const b1=document.getElementById('yr-'+y),b2=document.getElementById('hy-'+y);
+    if(b1)b1.classList.toggle('active',y===yr);
+    if(b2)b2.classList.toggle('active',y===yr);
+  });
+  document.getElementById('heroYear').textContent=yr;
+  if(HERO_GRADIENTS[yr])document.getElementById('heroEl').style.background=HERO_GRADIENTS[yr];
+}
+
 function setYear(yr){
   currentYear=yr;
   currentMes='todos';
 
-  [2025,2026,2027].forEach(y=>{
-    document.getElementById('yr-'+y).classList.toggle('active',y===yr);
-    document.getElementById('hy-'+y).classList.toggle('active',y===yr);
-  });
-
-  document.getElementById('heroYear').textContent=yr;
-  document.getElementById('heroEl').style.background=HERO_GRADIENTS[yr];
+  syncYearUI(yr);
 
   document.getElementById('page-home').classList.add('year-fade');
   setTimeout(()=>document.getElementById('page-home').classList.remove('year-fade'),400);
@@ -97,15 +108,18 @@ function renderAll(){
   }
 
   // Próximo
-  const prox=feriados.filter(f=>f.fecha>=today).sort((a,b)=>a.fecha-b.fecha)[0];
+  // Si ya no quedan feriados este año (26-31 dic), el próximo es el primero del año siguiente
+  const nextFeriados=DATA[currentYear+1]?DATA[currentYear+1].feriados:[];
+  const prox=feriados.filter(f=>f.fecha>=today).sort((a,b)=>a.fecha-b.fecha)[0]
+    ||nextFeriados.filter(f=>f.fecha>=today).sort((a,b)=>a.fecha-b.fecha)[0];
   const proxWrap=document.querySelector('.proximo-wrap');
   if(prox&&isCurrentYear){
     proxWrap.style.display='block';
     const diff=Math.round((prox.fecha-today)/86400000);
     document.getElementById('p-nombre').textContent=prox.nombre+(prox.irr?' · Irrenunciable':'');
-    document.getElementById('p-fecha').textContent=DIAS[prox.fecha.getDay()]+', '+prox.fecha.getDate()+' de '+MESES_F[prox.fecha.getMonth()]+' de '+currentYear;
+    document.getElementById('p-fecha').textContent=DIAS[prox.fecha.getDay()]+', '+prox.fecha.getDate()+' de '+MESES_F[prox.fecha.getMonth()]+' de '+prox.fecha.getFullYear();
     document.getElementById('p-dias').textContent=diff===0?'Hoy':diff;
-    document.getElementById('p-txt').textContent=diff===0?'¡Es hoy!':'días restantes';
+    document.getElementById('p-txt').textContent=diff===0?'¡Es hoy!':(diff===1?'día restante':'días restantes');
     document.getElementById('p-tag').textContent='Próximo feriado';
   } else if(!isCurrentYear){
     proxWrap.style.display='block';
@@ -683,4 +697,5 @@ for(let i=0;i<28;i++){
 }
 
 // ===================== INIT =====================
+syncYearUI(currentYear);
 renderAll();
